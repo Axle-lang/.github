@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="https://avatars.githubusercontent.com/u/295487840?s=200&v=4" width="96" alt="Axle" />
+<img src="https://raw.githubusercontent.com/Axle-lang/Axle/main/assets/brand/logo/axle-logo-katana.svg" width="96" alt="Axle logo" />
 
 # Axle
 
 ### Low-level control, high-level code.
 
-Classes, generics and traits the way you would write them in Kotlin or Swift,<br/>
-compiled ahead of time through LLVM into one native binary.<br/>
+Classes, generics and traits, compiled ahead of time into one native binary.<br/>
+A rich typed HIR and our own optimization passes prove what is safe before LLVM sees the code.<br/>
 **No garbage collector. No lifetime annotations. No runtime.**
 
 <br/>
@@ -15,13 +15,13 @@ compiled ahead of time through LLVM into one native binary.<br/>
 [![Get started](https://img.shields.io/badge/get%20started-5B4BE1?style=for-the-badge&labelColor=1b1b2b)](https://doc.axle-lang.dev/guide)
 [![Language tour](https://img.shields.io/badge/language%20tour-1D6FB8?style=for-the-badge&labelColor=1b1b2b)](https://doc.axle-lang.dev/language/tour)
 [![Benchmarks](https://img.shields.io/badge/benchmarks-FF7A45?style=for-the-badge&labelColor=1b1b2b)](https://axle-lang.dev/benchmarks)
-[![Compiler on GitLab](https://img.shields.io/badge/compiler-GitLab-9C27B0?style=for-the-badge&labelColor=1b1b2b&logo=gitlab&logoColor=white)](https://gitlab.com/axle-lang/axle)
+[![Compiler on GitHub](https://img.shields.io/badge/compiler-GitHub-9C27B0?style=for-the-badge&labelColor=1b1b2b&logo=github&logoColor=white)](https://github.com/Axle-lang/Axle)
 
 ```sh
 curl -fsSL https://axle-lang.dev/install.sh | sh
 ```
 
-<sub>Pre-1.0 · moving fast · MIT</sub>
+<sub>Pre-1.0 · moving fast · open source · compiler AGPL-3.0, libraries MIT</sub>
 
 </div>
 
@@ -104,8 +104,8 @@ Everything below is written in Axle itself, with **no C, no bindings and no vend
 ```
 ┌──────────────────────────────── your program ────────────────────────────────┐
 ├────────────────────────┬────────────────────────┬────────────────────────────┤
-│  zaffre                │  ludax                 │  voxel-axle · netaudit     │
-│  native UI components  │  game engine           │  games and apps            │
+│  zaffre                │  ludax                 │  calx                      │
+│  native UI components  │  game engine           │  vectors · matrices · SIMD │
 ├────────────────────────┴────────────────────────┴────────────────────────────┤
 │  smalt   window · input · audio · timing · maths · software 3D renderer      │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -149,6 +149,23 @@ let card = new Panel(PanelProps { elevation: Elevation::Raised }, column);
 return App::run(AppDesc { title: "demo", width: 640, height: 400 }, view);
 ```
 
+### 📐 [calx](https://github.com/Axle-lang/calx): the math, with the contract in the name
+
+Vectors, matrices, quaternions, geometry, interpolation, dense linear algebra and SIMD kernels, with **no dependency**. Every function says **what it computes, over which domain, with which error**: `Fast`, `Approx`, `Checked`, `OrZero` and `Exact` are in the name, a miss is `null` instead of an exception, and every behaviour is tied to a property sheet and a test.
+
+```rust
+let turn = Quatf::fromAxisAngle(Vec3f::unitY(), 1.5707964);
+let m = Mat4f::fromTrs(Vec3f::make(1.0, 2.0, 3.0), turn, Vec3f::splat(2.0));
+let p = m.transformPoint(Vec3f::unitX());      // (1, 2, 1): a quarter turn about Y, scaled by 2
+
+let box = Aabb3f::make(Vec3f::make(-1.0, -1.0, -1.0), Vec3f::make(1.0, 1.0, 1.0));
+let hit = Intersect3f::rayAabb(Ray3f::make(Vec3f::make(0.0, 0.0, 5.0), Vec3f::make(0.0, 0.0, -1.0)), box);
+                                               // a distance, or null for a miss
+
+let side = Predicate64::orientation2d(Vec2d::make(0.0, 0.0), Vec2d::make(1.0, 1.0), Vec2d::make(2.0, 2.0));
+                                               // the sign a naive determinant gets wrong
+```
+
 ### 🎮 [ludax](https://github.com/Axle-lang/ludax): a game engine
 
 ![status: early](https://img.shields.io/badge/status-early-FF7A45?style=flat-square&labelColor=1b1b2b)
@@ -165,9 +182,15 @@ ECS and world management, physics, animation, audio, an asset pipeline (glTF fir
 
 ## Performance, honestly
 
-Axle doesn't claim to make every program fast. It removes the overhead it can **prove** is unnecessary, and keeps the check the moment it can't. Every number we publish comes from `axle bench`, at a stated optimisation level, side by side with C++ and Rust.
+Axle doesn't claim to make every program fast. It removes the overhead it can **prove** is unnecessary, and keeps the check the moment it can't. Every number we publish comes from `axle bench`, at a stated optimisation level, next to a reference implementation of the same program.
 
 → [See every benchmark](https://axle-lang.dev/benchmarks) · [What the compiler optimises, and where it stops](https://doc.axle-lang.dev/optimisations/README)
+
+## Open source
+
+The compiler, its tools and the editor support are free software under the **AGPL-3.0**. The runtime and the standard library carry a **runtime exception**, so **what you build with Axle is yours**: release it under any license, commercial ones included. The libraries around it ([smalt](https://github.com/Axle-lang/smalt), [zaffre](https://github.com/Axle-lang/zaffre), [calx](https://github.com/Axle-lang/calx), [gesso](https://github.com/Axle-lang/gesso) and the rest) are MIT.
+
+→ [Read the compiler](https://github.com/Axle-lang/Axle) · [Contribute](https://github.com/Axle-lang/Axle/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/Axle-lang/Axle/blob/main/CHANGELOG.md)
 
 ## What's next
 
@@ -177,7 +200,7 @@ Planned after 1.0: **GPU compute** with compiler-checked kernels, a **macro syst
 
 <div align="center">
 
-[Website](https://axle-lang.dev) · [Documentation](https://doc.axle-lang.dev/guide) · [Stdlib reference](https://doc.axle-lang.dev/reference) · [Compiler (GitLab)](https://gitlab.com/axle-lang/axle) · [Issues](https://gitlab.com/axle-lang/axle/-/issues)
+[Website](https://axle-lang.dev) · [Documentation](https://doc.axle-lang.dev/guide) · [Stdlib reference](https://doc.axle-lang.dev/reference) · [Compiler](https://github.com/Axle-lang/Axle) · [Issues](https://github.com/Axle-lang/Axle/issues)
 
 <sub>Write it high-level. Ship it native.</sub>
 
